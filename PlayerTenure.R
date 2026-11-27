@@ -38,7 +38,7 @@ tenure |> filter(round==1) |> select(tenure) |> summary()
 fit <- survfit2(Surv(tenure,event) ~ round, data=tenure) |> 
   ggsurvfit() +
   labs(x = "Years of Tenure", y = "Overall Survival Probability") +    
-  add_confidence_interval()t
+  add_confidence_interval()
 diff <- survdiff(Surv(tenure,event)~round, data=tenure)
 
 cox_fit <- coxph(Surv(time, event) ~ I(overall_pick / 10) + draft_year, data = tenure)
