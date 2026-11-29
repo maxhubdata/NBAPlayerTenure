@@ -1,6 +1,7 @@
 library(tidyverse)
 library(survival)
 library(ggsurvfit)
+library(gtsummary)
 
 draft <- readRDS("data/clean_draft.rds")
 players <- readRDS("data/clean_players.rds")
@@ -39,10 +40,17 @@ fit <- survfit2(Surv(tenure,event) ~ round, data=tenure) |>
   ggsurvfit() +
   labs(x = "Years of Tenure", y = "Overall Survival Probability") +    
   add_confidence_interval()
+
+fittbl <- survfit2(Surv(tenure, event) ~ round, data = tenure) |> 
+  tbl_survfit(probs=0.5)
+
 diff <- survdiff(Surv(tenure,event)~round, data=tenure)
 
-cox_fit <- coxph(Surv(time, event) ~ I(overall_pick / 10) + draft_year, data = tenure)
+cox_fit <- coxph(Surv(time, event) ~ I(overall_pick/10) + strata(round), data = tenure)
 
 zph <- cox.zph(cox_fit)
 zph
 plot(zph)
+
+#Journeyman Test
+
