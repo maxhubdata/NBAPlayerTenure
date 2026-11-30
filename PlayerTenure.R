@@ -63,5 +63,17 @@ switch_rate <- players |>
   mutate(teams_per_season = n_teams/n_seasons) 
 
 most_teams_per_season <- switch_rate |> filter(teams_per_season>1) |> arrange(desc(teams_per_season))
-  
+
+mean(switch_rate$n_seasons) #7.855
+mean(switch_rate$n_teams) #3.925
+
+journeyman_cutoff <- switch_rate |> 
+  filter(n_seasons > 5) |> 
+  pull(teams_per_season) |> 
+  quantile(0.8)
+
+journeyman_cutoff  
+
+journeyman_players <- switch_rate |> 
+  mutate(journeyman = n_seasons > 5 & teams_per_season > journeyman_cutoff)
 
