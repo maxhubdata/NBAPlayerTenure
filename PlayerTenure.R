@@ -53,4 +53,15 @@ zph
 plot(zph)
 
 #Journeyman Test
+switch_rate <- players |> 
+  group_by(player_id) |> 
+  summarise(
+    n_teams = n_distinct(team_id),
+    n_seasons = n_distinct(season_start),
+    .groups = "drop"
+  ) |> 
+  mutate(teams_per_season = n_teams/n_seasons) 
+
+most_teams_per_season <- switch_rate |> filter(teams_per_season>1) |> arrange(desc(teams_per_season))
+  
 
