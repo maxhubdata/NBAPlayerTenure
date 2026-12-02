@@ -35,7 +35,11 @@ clean_draft |> count(player_id) |> filter(n>1)
 #Checking for correct # of years
 clean_draft |> count(draft_year)
 #Which players were drafted but never played in the NBA (115 players)
-never_played <- anti_join(clean_draft, clean_players, by = "player_id")
+never_played <- anti_join(clean_draft, clean_players, by = "player_id") |> 
+  mutate(time = 1L, event = 1L, tenure = 0L)
+
+
+
 #How many players played for more than one team in a season (484 players)
 clean_players |> count(player_id, season_start) |> filter(n > 1)
 
@@ -66,3 +70,4 @@ clean_draft_final <- clean_draft_played |>
 
 saveRDS(clean_draft_final,"data/clean_draft.rds")
 saveRDS(clean_players,"data/clean_players.rds")
+saveRDS(never_played, "data/never_played.rds")

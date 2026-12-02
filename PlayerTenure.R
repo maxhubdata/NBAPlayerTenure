@@ -36,18 +36,23 @@ summary(round2$tenure)
 
 tenure |> filter(round==1) |> select(tenure) |> summary()
 
-fit <- survfit2(Surv(tenure,event) ~ round, data=tenure) |> 
+fit <- survfit2(Surv(time,event) ~ round, data=tenure) |> 
   ggsurvfit() +
   labs(x = "Years of Tenure", y = "Overall Survival Probability") +    
   add_confidence_interval()
 
-fittbl <- survfit2(Surv(tenure, event) ~ round, data = tenure) |> 
+fittbl <- survfit2(Surv(time, event) ~ round, data = tenure) |> 
   tbl_survfit(probs=0.5)
 
-diff <- survdiff(Surv(tenure,event)~round, data=tenure)
+logrank <- survdiff(Surv(time,event)~round, data=tenure)
+logrank
 
-cox_fit <- coxph(Surv(time, event) ~ I(overall_pick/10) + strata(round), data = tenure)
 
+cox_fit <- coxph(Surv(time, event) ~ I(overall_pick/10) + draft_year + strata(round), data = tenure)
+
+summary(cox_fit)
+
+#Schoenfield Residuals Check
 zph <- cox.zph(cox_fit)
 zph
 plot(zph)
@@ -75,5 +80,32 @@ journeyman_cutoff <- switch_rate |>
 journeyman_cutoff  
 
 journeyman_players <- switch_rate |> 
-  mutate(journeyman = n_seasons > 5 & teams_per_season > journeyman_cutoff)
+  mutate(if_else(journeyman = n_seasons > 5,
+         teams_per_season > journeyman_cutoff,
+         NA))
 
+stint_length <- players |> 
+  group_by(player_id) |> 
+  mutate(
+    moved = team_id != lag(team_id,default=first(team_id)),
+    stint_num = cumsum(moved)+1
+  ) |> 
+  group_by(player_id, stint_num, team_id) |> 
+  summarise(
+    first_season = min(season_start),
+    seasons = n_distinct(season_start),
+    .groups = "drop"
+  ) |> 
+  group_by(player_id) |> 
+  mutate(
+    completed = as.integer(stint_num < max(stint_num))
+  ) |> 
+  ungroup() |> 
+  left_join(select(journeyman_players,player_id,journeyman), by = "player_id")
+  
+stints_grouped <- stint_length |> 
+    mutate(
+    stint_group = factor(pmin(stint_num,8))
+    )
+
+stints_grouped
