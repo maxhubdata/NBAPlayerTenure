@@ -41,19 +41,20 @@ Before any analysis
 ### Limitations
 
 
-### Next steps
-Hopefully if you've came this far you are thinking "wow this guy is so smart", "where can I find more of his work?", "He MUST be fun at parties" - well jokes on you, I don't get invited to parties. Kidding not kidding, but I will have more NBA data analysis on the way!
+### Next steps:
+Hopefully if you've came this far you are thinking "wow this guy is so smart", "where can I find more of his work?", "He MUST be fun at parties" - well jokes on you, I don't get invited to parties. Kidding not kidding, but I will have more NBA data analysis on the way.
+
+In regard to tenure, I'm planning on taking a look at NBA journeymen - do they get passed around teams more than most? are they all bald? are only 50% of bald? how many win-shares does the average journeyman generate? 
+
+This is my first time posting anything like this and I would love any feedback on all aspects of this - tell me how to improve!
+
+Thank you for your time and energy reading this,
+Max
 
 
 
 
 
-
-## R Markdown
-
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
-
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
 
 ```{r cars}
 summary(cars)
