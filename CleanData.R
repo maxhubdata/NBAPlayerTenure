@@ -40,8 +40,8 @@ never_played <- anti_join(clean_draft, clean_players, by = "player_id") |>
 
 
 
-#How many players played for more than one team in a season (484 players)
-clean_players |> count(player_id, season_start) |> filter(n > 1)
+#How many players played for more than one team (445 players)
+clean_players |>group_by(player_id) |> summarise(n_teams = n_distinct(team_id)) |> filter(n_teams>1)
 
 #removing all players who never played from the draft data
 clean_draft_played <- anti_join(clean_draft,never_played,by = "player_id")

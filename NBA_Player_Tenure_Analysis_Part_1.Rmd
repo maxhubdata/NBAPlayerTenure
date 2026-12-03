@@ -30,9 +30,31 @@ Earlier this year - July 20th to be precise - the 2024 first overall draft pick 
 
 **b)** Does the average change based on the round or pick that they were drafted at?
 
+
+```{data extraction, include = false}
+
+```
+
+
+```{data cleaning, include = false}
+
+```
+
+
 ### Preliminary Information:
 
-Before any analysis
+Before any actual analysis is conducted, here are the specifics of the data being worked with:
+
+- Source: hoopR package - NBA stats API
+
+- Seasons: 2000-2010
+
+- 649 players analysed
+  - 115 players never played a single NBA game
+    - Analysis will be conducted on data both including and excluding these players.
+  - 150 players were draft night trades 
+    - All players will be analysed with the team they first played for being their "first team", NOT the team they were drafted by.
+  - In total 484 players were traded
 
 
 ### Survival Analysis
@@ -41,15 +63,16 @@ Before any analysis
 ### Limitations
 
 
-### Next steps:
-Hopefully if you've came this far you are thinking "wow this guy is so smart", "where can I find more of his work?", "He MUST be fun at parties" - well jokes on you, I don't get invited to parties. Kidding not kidding, but I will have more NBA data analysis on the way.
+### Next steps
+Hopefully if you've came this far you are thinking "wow this guy is so smart", "where can I find more of his work?", "He MUST be fun at parties" - well jokes on you, I don't get invited to parties. Kidding not kidding, but more importantly, I will have more NBA data analysis on the way.
 
 In regard to tenure, I'm planning on taking a look at NBA journeymen - do they get passed around teams more than most? are they all bald? are only 50% of bald? how many win-shares does the average journeyman generate? 
 
 This is my first time posting anything like this and I would love any feedback on all aspects of this - tell me how to improve!
 
-Thank you for your time and energy reading this,
-Max
+Thank you for your time and energy reading this
+
+- Max
 
 
 
