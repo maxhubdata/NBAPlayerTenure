@@ -1,5 +1,5 @@
 ---
-title: "NBA Player Tenure 2000-2010"
+title: "NBA Player Tenure Analysis - Part 1"
 author: "Maxwell Hub"
 date: "2026-12-03"
 output: html_document
@@ -14,17 +14,14 @@ library(gtsummary)
 library(hoopR)
 
 
-rmarkdown::render("NBA_Player_Tenure_Analysis_Part_1.Rmd", params = "ask")
-
 knitr::opts_chunk$set(echo = TRUE)
 ```
-
-# NBA Player Tenure Analysis - Part 1
 
 
 ### How long would a player stay on their drafted team? (2000-2010)
 
 Methods: Kaplan-Meier, Log-Rank, Cox Proportional Hazards
+
 *Data from hoopR's NBA stats API*
 
 Earlier this year - July 20th to be precise - the 2024 first overall draft pick Zaccharie Risacher was traded by the Atlanta Hawks to the Dallas Mavericks. A #1 draft pick leaving or being traded by their team is certainly not unheard of... *cough cough* Greg Oden *cough cough*, but it did seem unusual. So I, like a big nerd, decided to start the first of what I'm sure are to be many analysis' of NBA player tenure - in this one I aim to discover:
@@ -32,6 +29,22 @@ Earlier this year - July 20th to be precise - the 2024 first overall draft pick 
 **a)** How long on average does an NBA player stay on the team they were drafted to?
 
 **b)** Does the average change based on the round or pick that they were drafted at?
+
+### Preliminary Information:
+
+Before any analysis
+
+
+### Survival Analysis
+
+
+### Limitations
+
+
+### Next steps
+Hopefully if you've came this far you are thinking "wow this guy is so smart", "where can I find more of his work?", "He MUST be fun at parties" - well jokes on you, I don't get invited to parties. Kidding not kidding, but I will have more NBA data analysis on the way!
+
+
 
 
 
