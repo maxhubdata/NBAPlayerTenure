@@ -5,6 +5,7 @@ library(gtsummary)
 
 draft <- readRDS("data/clean_draft.rds")
 players <- readRDS("data/clean_players.rds")
+never_played <- readRDS("data/never_played.rds")
 
 tenure <- players |> 
   inner_join(draft,by = "player_id") |> 
@@ -18,7 +19,10 @@ tenure <- players |>
     .groups = "drop"
   ) |> 
   mutate(time = tenure+event)
+
+tenure_all <- bind_rows(tenure,never_played)
   
+
 count(tenure, time)
 
 summary(tenure$tenure)
@@ -36,26 +40,44 @@ summary(round2$tenure)
 
 tenure |> filter(round==1) |> select(tenure) |> summary()
 
-fit <- survfit2(Surv(time,event) ~ round, data=tenure) |> 
+km <- survfit2(Surv(time,event) ~ round, data=tenure) |> 
   ggsurvfit() +
   labs(x = "Years of Tenure", y = "Overall Survival Probability") +    
   add_confidence_interval()
 
-fittbl <- survfit2(Surv(time, event) ~ round, data = tenure) |> 
+km_all <- survfit2(Surv(time,event) ~ round, data = tenure_all) |> 
+  ggsurvfit() +
+  labs(x = "Years of Tenure", y = "Overall Survival Probability") +    
+  add_confidence_interval()
+
+km_tbl <- survfit2(Surv(time, event) ~ round, data = tenure) |> 
+  tbl_survfit(probs=0.5)
+
+km_all_tbl <- survfit2(Surv(time, event) ~ round, data = tenure_all) |> 
   tbl_survfit(probs=0.5)
 
 logrank <- survdiff(Surv(time,event)~round, data=tenure)
-logrank
+
+logrank_all <- survdiff(Surv(time,event) ~ round, data=tenure_all)
+
 
 
 cox_fit <- coxph(Surv(time, event) ~ I(overall_pick/10) + draft_year + strata(round), data = tenure)
 
 summary(cox_fit)
 
+cox_fit_all <- coxph(Surv(time,event) ~ I(overall_pick/10)+draft_year+strata(round), data = tenure_all)
+
+summary(cox_fit_all)
+
 #Schoenfield Residuals Check
 zph <- cox.zph(cox_fit)
 zph
 plot(zph)
+
+zph_all <- cox.zph(coxfit_all)
+zph_all
+plot(zph_all)
 
 #Journeyman Test
 switch_rate <- players |> 
@@ -80,7 +102,7 @@ journeyman_cutoff <- switch_rate |>
 journeyman_cutoff  
 
 journeyman_players <- switch_rate |> 
-  mutate(if_else(journeyman = n_seasons > 5,
+  mutate(journeyman = if_else(n_seasons > 5,
          teams_per_season > journeyman_cutoff,
          NA))
 
