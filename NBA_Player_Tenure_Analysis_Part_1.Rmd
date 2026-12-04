@@ -2,7 +2,7 @@
 title: "NBA Player Tenure Analysis - Part 1"
 author: "Maxwell Hub"
 date: "2026-12-03"
-output: html_document
+output: github_document
 ---
 
 ```{r setup, include=FALSE}
@@ -11,53 +11,204 @@ library(tidyverse)
 library(survival)
 library(ggsurvfit)
 library(gtsummary)
-library(hoopR)
 
+draft <- readRDS("data/clean_draft.rds")
+players <- readRDS("data/clean_players.rds")
+never_played <- readRDS("data/never_played.rds")
 
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
 
-### How long would a player stay on their drafted team? (2000-2010)
+### How long does an NBA player stay on the team that drafted them? (2000-2010)
 
 Methods: Kaplan-Meier, Log-Rank, Cox Proportional Hazards
 
-*Data from hoopR's NBA stats API*
 
-Earlier this year - July 20th to be precise - the 2024 first overall draft pick Zaccharie Risacher was traded by the Atlanta Hawks to the Dallas Mavericks. A #1 draft pick leaving or being traded by their team is certainly not unheard of... *cough cough* Greg Oden *cough cough*, but it did seem unusual. So I, like a big nerd, decided to start the first of what I'm sure are to be many analysis' of NBA player tenure - in this one I aim to discover:
+Earlier this year - July 20th to be precise - the 2024 first overall draft pick Zaccharie Risacher was traded by the Atlanta Hawks to the Dallas Mavericks. A #1 draft pick leaving or being traded by their team is certainly not unheard of... *cough cough* Andrew Wiggins *cough cough*, but it did seem unusual. So I, like a big nerd, decided to start the first of what I'm sure are to be many analysis' of NBA player tenure - in this one I aim to discover:
 
 **a)** How long on average does an NBA player stay on the team they were drafted to?
 
 **b)** Does the average change based on the round or pick that they were drafted at?
 
 
-```{data extraction, include = false}
+```{data extraction, include = FALSE}
+
+
 
 ```
 
 
-```{data cleaning, include = false}
+```{data cleaning, include = FALSE}
 
 ```
 
 
-### Preliminary Information:
+### Data used:
 
 Before any actual analysis is conducted, here are the specifics of the data being worked with:
 
-- Source: hoopR package - NBA stats API
+- Source: NBA Stats API with the hoopR package
+  - This data was cleaned using the 'GettingRawDraftData.R' and 'CleanData.R' scripts which can be found on my GitHub. 
 
 - Seasons: 2000-2010
 
-- 649 players analysed
-  - 115 players never played a single NBA game
-    - Analysis will be conducted on data both including and excluding these players.
-  - 150 players were draft night trades 
-    - All players will be analysed with the team they first played for being their "first team", NOT the team they were drafted by.
-  - In total 484 players were traded
+Basic statistics about the data:
+
+- 649 players were collected from the dataset.
+- 115 players (~17.7%) never played a single NBA game.
+- 150 players (~23.1%) were draft night trades. 
+  - **NOTE**: All players will be analysed with the team they first played for being their "first team", NOT the team they were drafted by.
+- In total 454 players (~70%) played for more than one team.
+
+### Defining Tenure:
+
+Time for tenure is measured in seasons. A player's tenure ends when they leave their team, either through retiring from NBA play or playing for a different team. The first season that is played counts as the first season of their tenure - meaning oversea stashes are not accruing years of tenure while not playing in the league. Furthermore, all players who never end up playing in the league will count as leaving at season 1 - this way they can be factored into the survival data, leaving at season 0 is not intuitive! 
 
 
-### Survival Analysis
+```{r tenure, echo = TRUE}
+tenure <- players |> 
+  inner_join(draft,by = "player_id") |> 
+  arrange(player_id,season_start) |> 
+  group_by(player_id, player_name, draft_year, round, overall_pick, first_team, first_team_id) |> 
+  summarise(
+    left_team = match(TRUE, team_id!=first_team_id),
+    tenure = if(is.na(left_team)) n_distinct(season_start)
+             else n_distinct(season_start[seq_len(left_team-1)]),
+    event = as.integer(!is.na(left_team)),
+    .groups = "drop"
+  ) |> 
+  mutate(time = tenure+event)
+
+tenure_all <- bind_rows(tenure,never_played) |> 
+  select(-draft_team,-draft_team_id)
+
+tenure_all |>
+  group_by(round) |> 
+  summarise(
+    players=n(),
+    mean_seasons = mean(tenure),
+    median_seasons = median(tenure)
+  )
+  
+last_obs <- max(players$season_start)
+
+last_season <- players |> 
+  group_by(player_id) |> 
+  summarise(
+    last_season = max(season_start),
+    .groups = "drop"
+  )
+
+tenure_exit <- tenure_all |> 
+  left_join(last_season, by = "player_id") |> 
+  mutate(
+    left_league = event == 0 & !is.na(last_season) & last_season < last_obs,
+    event2 = as.integer(event == 1 | left_league),
+    time2  = if_else(left_league, tenure + 1L, time)
+  )
+
+```
+
+
+### How long do players stay? (by round)
+```{r table average}
+tenure_exit |> 
+  group_by(round) |> 
+  summarise(
+    players = n(),
+    mean_seasons = round(mean(tenure),2),
+    median_seasons = round(median(tenure),2),
+  ) |> 
+  knitr::kable()
+```
+
+```{r hist}
+ggplot(tenure_exit, aes(tenure)) +
+  geom_histogram(binwidth = 1, fill = "steelblue") +
+  facet_wrap(~ round, labeller = label_both) +
+  labs(x = "Seasons with drafting team", y = "Players")
+```
+
+```{r km round}
+
+km_with_exits <- survfit2(Surv(time2, event2) ~ round, data = tenure_exit) |>
+  ggsurvfit() +
+  labs(x = "Seasons until first season off drafting team",
+       y = "Share still with drafting team") +
+  add_confidence_interval()
+km_with_exits
+
+km_with_exits_tbl <- survfit2(Surv(time2, event2) ~ round, data = tenure_exit) |> 
+  tbl_survfit(probs=0.5)
+km_with_exits_tbl
+
+logrank_exits <- survdiff(Surv(time2,event2) ~ round, data=tenure_exit)
+logrank_exits
+```
+
+BLAH BLAH BLAH BLAH
+
+### Does pick affect tenure?
+```{r pick bins}
+
+tenure_exit_picks <- tenure_exit |> 
+  mutate(
+    pick_group = cut(
+      overall_pick,
+      breaks = c(0,10,20,30,40,50,60),
+      labels = c("1-10","11-20","21-30","31-40","41-50","51-60")
+    )
+  )
+
+```
+
+```{r table picks}
+tenure_exit_picks |> 
+  group_by(pick_group) |> 
+  summarise(
+    players = n(),
+    mean_seasons = round(mean(tenure),2),
+    median_seasons = round(median(tenure),2),
+  ) |> 
+  knitr::kable()
+```
+
+
+```{r km picks}
+km_pick <- survfit2(Surv(time2, event2) ~ pick_group, data = tenure_exit_picks) |>
+  ggsurvfit() +
+  labs(x = "Seasons until first season off drafting team",
+       y = "Share still with drafting team") +
+  add_confidence_interval()
+km_pick
+
+logrank_pick <- survdiff(Surv(time2,event2) ~ pick_group, data=tenure_exit_picks)
+logrank_pick
+```
+
+
+```{r cox all}
+cox_fit_exits <- coxph(Surv(time2,event2) ~ I(overall_pick/10)+draft_year+strata(round), data = tenure_exit)
+summary(cox_fit_exits)
+
+zph_exit <- cox.zph(cox_fit_exits)
+zph_exit
+plot(zph_exit[1])
+```
+
+```{r cox played}
+played_exit <- tenure_exit |> 
+  filter(player_id %in% players$player_id)
+
+cox_played <- coxph(Surv(time2, event2) ~ I(overall_pick/10) + draft_year + strata(round), data = played_exit)
+summary(cox_played)
+
+zph_played <- cox.zph(cox_played)
+zph_played
+plot(zph_played[1])
+```
+
 
 
 ### Limitations
@@ -66,29 +217,9 @@ Before any actual analysis is conducted, here are the specifics of the data bein
 ### Next steps
 Hopefully if you've came this far you are thinking "wow this guy is so smart", "where can I find more of his work?", "He MUST be fun at parties" - well jokes on you, I don't get invited to parties. Kidding not kidding, but more importantly, I will have more NBA data analysis on the way.
 
-In regard to tenure, I'm planning on taking a look at NBA journeymen - do they get passed around teams more than most? are they all bald? are only 50% of bald? how many win-shares does the average journeyman generate? 
+In regard to tenure, I'm planning on taking a look at NBA journeymen - do they get passed around teams more than most? why are they all bald? how many win-shares does the average journeyman generate? what are some common characteristics about a journeyman? 
 
 This is my first time posting anything like this and I would love any feedback on all aspects of this - tell me how to improve!
 
-Thank you for your time and energy reading this
+Thank you for your time and energy reading this.
 
-- Max
-
-
-
-
-
-
-```{r cars}
-summary(cars)
-```
-
-## Including Plots
-
-You can also embed plots, for example:
-
-```{r pressure, echo=FALSE}
-plot(pressure)
-```
-
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

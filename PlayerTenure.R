@@ -20,7 +20,33 @@ tenure <- players |>
   ) |> 
   mutate(time = tenure+event)
 
-tenure_all <- bind_rows(tenure,never_played)
+tenure_all <- bind_rows(tenure,never_played) |> 
+  select(-draft_team,-draft_team_id)
+
+tenure_all |>
+  group_by(round) |> 
+  summarise(
+    played=n(),
+    mean_seasons = mean(tenure),
+    median_seasons = median(tenure)
+  )
+  
+last_obs <- max(players$season_start)
+
+last_season <- players |> 
+  group_by(player_id) |> 
+  summarise(
+    last_season = max(season_start),
+    .groups = "drop"
+  )
+
+tenure_exit <- tenure_all |> 
+  left_join(last_season, by = "player_id") |> 
+  mutate(
+    left_league = event == 0 & !is.na(last_season) & last_season < last_obs,
+    event2 = as.integer(event == 1 | left_league),
+    time2  = if_else(left_league, tenure + 1L, time)
+  )
   
 
 count(tenure, time)
@@ -56,9 +82,21 @@ km_tbl <- survfit2(Surv(time, event) ~ round, data = tenure) |>
 km_all_tbl <- survfit2(Surv(time, event) ~ round, data = tenure_all) |> 
   tbl_survfit(probs=0.5)
 
+km_with_exits <- survfit2(Surv(time2, event2) ~ round, data = tenure_exit) |>
+  ggsurvfit() +
+  labs(x = "Seasons until first season off drafting team",
+       y = "Share still with drafting team") +
+  add_confidence_interval()
+
+km_with_exits_tbl <- survfit2(Surv(time2, event2) ~ round, data = tenure_exit) |> 
+  tbl_survfit(probs=0.5)
+
+
 logrank <- survdiff(Surv(time,event)~round, data=tenure)
 
 logrank_all <- survdiff(Surv(time,event) ~ round, data=tenure_all)
+
+logrank_exits <- survdiff(Surv(time2,event2) ~ round, data=tenure_exit)
 
 
 
@@ -70,14 +108,21 @@ cox_fit_all <- coxph(Surv(time,event) ~ I(overall_pick/10)+draft_year+strata(rou
 
 summary(cox_fit_all)
 
+cox_fit_exits <- coxph(Surv(time2,event2) ~ I(overall_pick/10)+draft_year+strata(round), data = tenure_exit)
+summary(cox_fit_exits)
+
 #Schoenfield Residuals Check
 zph <- cox.zph(cox_fit)
 zph
 plot(zph)
 
-zph_all <- cox.zph(coxfit_all)
+zph_all <- cox.zph(cox_fit_all)
 zph_all
 plot(zph_all)
+
+zph_exit <- cox.zph(cox_fit_exits)
+zph_exit
+plot(zph_exit)
 
 #Journeyman Test
 switch_rate <- players |> 
@@ -105,6 +150,8 @@ journeyman_players <- switch_rate |>
   mutate(journeyman = if_else(n_seasons > 5,
          teams_per_season > journeyman_cutoff,
          NA))
+
+
 
 stint_length <- players |> 
   group_by(player_id) |> 
