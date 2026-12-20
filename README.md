@@ -52,4 +52,5 @@ Limitations
 10. The all-players model’s hazard ratio is an average over time, because it violates proportional hazards.
 
 Author
+
 Maxwell Hub (www.linkedin.com/in/maxuhub)
