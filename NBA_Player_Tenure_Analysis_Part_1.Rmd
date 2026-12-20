@@ -24,7 +24,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ## How long does an NBA player stay on the team that drafted them? (2000-2010)
 
 ```{r image, echo = FALSE}
-knitr::include_graphics("C:/Users/maxh6/Desktop/PhotoEditing/rissacher_noise.png")
+knitr::include_graphics("images/rissacher_noise.png")
 ```
 
 Methods: Kaplan-Meier, Log-Rank, Cox Proportional Hazards
