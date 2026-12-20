@@ -13,7 +13,7 @@ Key Findings:
 2. Within a round, later picks leave sooner. Every pick after the first is associated with a 3% higher per-season risk of leaving. Among players who actually played in the NBA, the effect shrinks to 2%.
 3. Caveat: the all-players model violates proportional hazards, most likely because players who never played (115, mostly late picks) are coded as leaving at season 1, so the played-only estimate is the more reliable one.
 
-Methods
+Methods:
 1. Kaplan-Meier curves and log-rank tests, by round and by pick bin
 2. Cox proportional hazards models, stratified by round, with Schoenfeld residual checks of the proportional hazards assumption
 3. Tenure is measured in seasons. A player's tenure ends when they play for a different team or leave the league.
@@ -39,7 +39,7 @@ To reproduce, run the files in this order:
 3. NBA_Player_Tenure_Analysis_Part_1.Rmd: reads those files and runs the analysis
 Run everything from the repository root so the relative paths (data/, images/) resolve.
 
-Limitations
+Limitations:
 1. Rookie-scale contracts guarantee many first-rounders a few seasons, so part of the round effect is contractual, not performance.
 2. “Leaving” lumps together trades, waivers, free agency and retirement.
 3. “First team” is the first team played for, not the draft team.
@@ -51,6 +51,6 @@ Limitations
 9. These are associations, not causal effects, because pick reflects perceived player talent.
 10. The all-players model’s hazard ratio is an average over time, because it violates proportional hazards.
 
-Author
+Author:
 
 Maxwell Hub (www.linkedin.com/in/maxuhub)
