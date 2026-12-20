@@ -1,9 +1,9 @@
 NBA Player Tenure Analysis - Part 1
 ================
 Maxwell Hub
-2026-12-03
+2026-12-20
 
-### How long does an NBA player stay on the team that drafted them? (2000-2010)
+## How long does an NBA player stay on the team that drafted them? (2000-2010)
 
 <img src="../../PhotoEditing/rissacher_noise.png" width="1400" />
 
@@ -12,13 +12,13 @@ Methods: Kaplan-Meier, Log-Rank, Cox Proportional Hazards
 ### TLDR:
 
 - How long do NBA players stay with their first team? Among 649 players
-  drafted 2000-2010, the average player lasts only 2.78 seasons on the
-  team that drafted them. Moreover, first-round picks lasted longer than
+  drafted 2000-2010, the average player lasts 2.78 seasons on the team
+  that drafted them. Moreover, first-round picks lasted longer than
   second-rounders with the median tenure of first-rounders being 3
   seasons compared to second-rounders only having a median of 1 season.
-- Does pick matter? Yes. Within a round, every pick later is associated
-  with a 3% higher per-season risk of leaving. Among players who
-  actually played in the NBA, the effect shrinks to 2%.
+- Does pick matter? Yes. Within a round, every pick after the first is
+  associated with a 3% higher per-season risk of leaving. Among players
+  who actually played in the NBA, the effect shrinks to 2%.
 - Caveat: the all-players model violates proportional hazards, most
   likely because players who never played (115, mostly late picks) are
   coded as leaving at season 1, so the played-only estimate is the more
@@ -145,7 +145,7 @@ ggplot(tenure_exit, aes(tenure)) +
 
 For a more precise view of an NBA players’ tenure trajectory, we can fit
 the data to a Kaplan-Meier curve and use a log-rank test to see if round
-*actually* effects the length of tenure.
+*actually* affects the length of tenure.
 
 **Figure 2:** Kaplan-Meier tenure curve by round
 
@@ -186,20 +186,20 @@ km_with_exits_tbl <- survfit2(Surv(time2, event2) ~ round, data = tenure_exit) |
 km_with_exits_tbl
 ```
 
-<div id="jfywghjtds" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#jfywghjtds table {
+<div id="dnvtqjwfyc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#dnvtqjwfyc table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-&#10;#jfywghjtds thead, #jfywghjtds tbody, #jfywghjtds tfoot, #jfywghjtds tr, #jfywghjtds td, #jfywghjtds th {
+&#10;#dnvtqjwfyc thead, #dnvtqjwfyc tbody, #dnvtqjwfyc tfoot, #dnvtqjwfyc tr, #dnvtqjwfyc td, #dnvtqjwfyc th {
   border-style: none;
 }
-&#10;#jfywghjtds p {
+&#10;#dnvtqjwfyc p {
   margin: 0;
   padding: 0;
 }
-&#10;#jfywghjtds .gt_table {
+&#10;#dnvtqjwfyc .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -224,11 +224,11 @@ km_with_exits_tbl
   border-left-width: 2px;
   border-left-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_caption {
+&#10;#dnvtqjwfyc .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
-&#10;#jfywghjtds .gt_title {
+&#10;#dnvtqjwfyc .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -239,7 +239,7 @@ km_with_exits_tbl
   border-bottom-color: #FFFFFF;
   border-bottom-width: 0;
 }
-&#10;#jfywghjtds .gt_subtitle {
+&#10;#dnvtqjwfyc .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -250,7 +250,7 @@ km_with_exits_tbl
   border-top-color: #FFFFFF;
   border-top-width: 0;
 }
-&#10;#jfywghjtds .gt_heading {
+&#10;#dnvtqjwfyc .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -261,12 +261,12 @@ km_with_exits_tbl
   border-right-width: 1px;
   border-right-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_bottom_border {
+&#10;#dnvtqjwfyc .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_col_headings {
+&#10;#dnvtqjwfyc .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -280,7 +280,7 @@ km_with_exits_tbl
   border-right-width: 1px;
   border-right-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_col_heading {
+&#10;#dnvtqjwfyc .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -299,7 +299,7 @@ km_with_exits_tbl
   padding-right: 5px;
   overflow-x: hidden;
 }
-&#10;#jfywghjtds .gt_column_spanner_outer {
+&#10;#dnvtqjwfyc .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -310,13 +310,13 @@ km_with_exits_tbl
   padding-left: 4px;
   padding-right: 4px;
 }
-&#10;#jfywghjtds .gt_column_spanner_outer:first-child {
+&#10;#dnvtqjwfyc .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
-&#10;#jfywghjtds .gt_column_spanner_outer:last-child {
+&#10;#dnvtqjwfyc .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
-&#10;#jfywghjtds .gt_column_spanner {
+&#10;#dnvtqjwfyc .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -327,10 +327,10 @@ km_with_exits_tbl
   display: inline-block;
   width: 100%;
 }
-&#10;#jfywghjtds .gt_spanner_row {
+&#10;#dnvtqjwfyc .gt_spanner_row {
   border-bottom-style: hidden;
 }
-&#10;#jfywghjtds .gt_group_heading {
+&#10;#dnvtqjwfyc .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -355,7 +355,7 @@ km_with_exits_tbl
   vertical-align: middle;
   text-align: left;
 }
-&#10;#jfywghjtds .gt_empty_group_heading {
+&#10;#dnvtqjwfyc .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -369,13 +369,13 @@ km_with_exits_tbl
   border-bottom-color: #D3D3D3;
   vertical-align: middle;
 }
-&#10;#jfywghjtds .gt_from_md > :first-child {
+&#10;#dnvtqjwfyc .gt_from_md > :first-child {
   margin-top: 0;
 }
-&#10;#jfywghjtds .gt_from_md > :last-child {
+&#10;#dnvtqjwfyc .gt_from_md > :last-child {
   margin-bottom: 0;
 }
-&#10;#jfywghjtds .gt_row {
+&#10;#dnvtqjwfyc .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -393,7 +393,7 @@ km_with_exits_tbl
   vertical-align: middle;
   overflow-x: hidden;
 }
-&#10;#jfywghjtds .gt_stub {
+&#10;#dnvtqjwfyc .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -405,7 +405,7 @@ km_with_exits_tbl
   padding-left: 5px;
   padding-right: 5px;
 }
-&#10;#jfywghjtds .gt_stub_row_group {
+&#10;#dnvtqjwfyc .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -418,13 +418,13 @@ km_with_exits_tbl
   padding-right: 5px;
   vertical-align: top;
 }
-&#10;#jfywghjtds .gt_row_group_first td {
+&#10;#dnvtqjwfyc .gt_row_group_first td {
   border-top-width: 2px;
 }
-&#10;#jfywghjtds .gt_row_group_first th {
+&#10;#dnvtqjwfyc .gt_row_group_first th {
   border-top-width: 2px;
 }
-&#10;#jfywghjtds .gt_summary_row {
+&#10;#dnvtqjwfyc .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -433,14 +433,14 @@ km_with_exits_tbl
   padding-left: 5px;
   padding-right: 5px;
 }
-&#10;#jfywghjtds .gt_first_summary_row {
+&#10;#dnvtqjwfyc .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_first_summary_row.thick {
+&#10;#dnvtqjwfyc .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
-&#10;#jfywghjtds .gt_last_summary_row {
+&#10;#dnvtqjwfyc .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -449,7 +449,7 @@ km_with_exits_tbl
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_grand_summary_row {
+&#10;#dnvtqjwfyc .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -458,7 +458,7 @@ km_with_exits_tbl
   padding-left: 5px;
   padding-right: 5px;
 }
-&#10;#jfywghjtds .gt_first_grand_summary_row {
+&#10;#dnvtqjwfyc .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -467,7 +467,7 @@ km_with_exits_tbl
   border-top-width: 6px;
   border-top-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_last_grand_summary_row_top {
+&#10;#dnvtqjwfyc .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -476,10 +476,10 @@ km_with_exits_tbl
   border-bottom-width: 6px;
   border-bottom-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_striped {
+&#10;#dnvtqjwfyc .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
-&#10;#jfywghjtds .gt_table_body {
+&#10;#dnvtqjwfyc .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -487,7 +487,7 @@ km_with_exits_tbl
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_footnotes {
+&#10;#dnvtqjwfyc .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -500,7 +500,7 @@ km_with_exits_tbl
   border-right-width: 2px;
   border-right-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_footnote {
+&#10;#dnvtqjwfyc .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -508,7 +508,7 @@ km_with_exits_tbl
   padding-left: 5px;
   padding-right: 5px;
 }
-&#10;#jfywghjtds .gt_sourcenotes {
+&#10;#dnvtqjwfyc .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -521,64 +521,64 @@ km_with_exits_tbl
   border-right-width: 2px;
   border-right-color: #D3D3D3;
 }
-&#10;#jfywghjtds .gt_sourcenote {
+&#10;#dnvtqjwfyc .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
   padding-left: 5px;
   padding-right: 5px;
 }
-&#10;#jfywghjtds .gt_left {
+&#10;#dnvtqjwfyc .gt_left {
   text-align: left;
 }
-&#10;#jfywghjtds .gt_center {
+&#10;#dnvtqjwfyc .gt_center {
   text-align: center;
 }
-&#10;#jfywghjtds .gt_right {
+&#10;#dnvtqjwfyc .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-&#10;#jfywghjtds .gt_font_normal {
+&#10;#dnvtqjwfyc .gt_font_normal {
   font-weight: normal;
 }
-&#10;#jfywghjtds .gt_font_bold {
+&#10;#dnvtqjwfyc .gt_font_bold {
   font-weight: bold;
 }
-&#10;#jfywghjtds .gt_font_italic {
+&#10;#dnvtqjwfyc .gt_font_italic {
   font-style: italic;
 }
-&#10;#jfywghjtds .gt_super {
+&#10;#dnvtqjwfyc .gt_super {
   font-size: 65%;
 }
-&#10;#jfywghjtds .gt_footnote_marks {
+&#10;#dnvtqjwfyc .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
-&#10;#jfywghjtds .gt_asterisk {
+&#10;#dnvtqjwfyc .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
-&#10;#jfywghjtds .gt_indent_1 {
+&#10;#dnvtqjwfyc .gt_indent_1 {
   text-indent: 5px;
 }
-&#10;#jfywghjtds .gt_indent_2 {
+&#10;#dnvtqjwfyc .gt_indent_2 {
   text-indent: 10px;
 }
-&#10;#jfywghjtds .gt_indent_3 {
+&#10;#dnvtqjwfyc .gt_indent_3 {
   text-indent: 15px;
 }
-&#10;#jfywghjtds .gt_indent_4 {
+&#10;#dnvtqjwfyc .gt_indent_4 {
   text-indent: 20px;
 }
-&#10;#jfywghjtds .gt_indent_5 {
+&#10;#dnvtqjwfyc .gt_indent_5 {
   text-indent: 25px;
 }
-&#10;#jfywghjtds .katex-display {
+&#10;#dnvtqjwfyc .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
-&#10;#jfywghjtds div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+&#10;#dnvtqjwfyc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -601,9 +601,9 @@ km_with_exits_tbl
 </div>
 
 This table shows that there is 95% confidence that the median survival
-time of first round draft picks is approximately 3 to 4 years. Likewise,
-there is 95% confidence that the median survival time of second draft
-picks is 1 year.
+time of first round draft picks is approximately 3 to 4 seasons.
+Likewise, there is 95% confidence that the median survival time of
+second round draft picks is 1 season.
 
 **Table 3:** Log-rank test for round significance
 
@@ -641,9 +641,11 @@ differ. The p-value is the likelihood of an event as extreme as what has
 been shown occurring assuming the survival curves are the same. The
 extremely low p-value and high chi-squared allow us to reject the
 hypothesis that the curves are the same and thus it can confidently be
-stated that round *does* have an effect on player tenure.
+stated that round *does* have an effect on player tenure. First-round
+picks had 322 exits against 446 expected if round didn’t matter, and
+second-round picks had 326 against 202 expected.
 
-### Does pick effect tenure?
+### Does pick affect tenure?
 
 ``` r
 tenure_exit_picks <- tenure_exit |> 
@@ -656,7 +658,7 @@ tenure_exit_picks <- tenure_exit |>
   )
 ```
 
-To check if pick effects tenure, we will be separating the picks into
+To check if pick affects tenure, we will be separating the picks into
 bins of every 10 picks (1-10, 11-20, etc.). This will allow us a higher
 sample size per pick (10x) at the cost of not exactly saying whether
 there is a significant difference between pick 13 and pick 15 - I
@@ -687,7 +689,9 @@ tenure_exit_picks |>
 Table 4 seems to confirm intuition which suggests that teams are more
 likely to hold on to their higher draft picks for longer - with picks
 1-10 on average spending ~4 more seasons than their counterparts from
-picks 51-60.
+picks 51-60. The median of 0 in the 51-60 bin means most of those
+players never played a season with the team, which ties into the
+never-played group discussed below.
 
 **Figure 3:** Kaplan-Meier tenure curve by pick bin
 
@@ -740,15 +744,15 @@ curves of the different pick bins.
 ### How much does pick position impact tenure?
 
 The Kaplan-Meier curves and log-rank test both show that both pick and
-round effect player tenure, but we have no clue to what extent they are
+round affect player tenure, but we have no clue to what extent they are
 responsible. So, to estimate the degree to which pick position impacts
 tenure, a cox proportional hazard model can be used.
 
 But first, a couple quick definitions: a hazard is the instantaneous
 rate of an event occurring - in this case the chance that a player
 leaves in a given season; a hazard ratio is the multiplier used to
-compare to hazards - in this case the factor by which the risk of
-leaving in any given season is multiplied between draft positions.\*
+compare two hazards - in this case the factor by which the risk of
+leaving in any given season is multiplied between draft positions.
 
 Secondly, a note on how to read a hazard ratio: 1.0 indicates that the
 control group and treatment group had no difference; \>1.0 indicates
@@ -784,21 +788,23 @@ knitr::kable(all_cox_pick_table)
 
 The tenure data was run through the aforementioned cox proportional
 hazards model with covariates being overall pick and draft year while
-being stratified by round. Put simply, its measuring how much overall
-pick effects risk of leaving the drafted team at any given season. Draft
+being stratified by round. Put simply, it’s measuring how much overall
+pick affects risk of leaving the drafted team at any given season. Draft
 year was also included as a covariate to check if the year the players
 were drafted had any effect on tenure. Furthermore, the choice to
 stratify based on round was because - as seen earlier - the round a
-player was drafted in does effect tenure and thus a first and second
+player was drafted in does affect tenure and thus a first and second
 round player have different baseline hazards. Stratifying allows picks
 to only be compared within round.
 
-A key value from this model is its hazard ratio of ~1.03 per pick,this
+A key value from this model is its hazard ratio of ~1.03 per pick, this
 means that there is a 3% higher per-season risk of a player leaving
 compared to the person before them. While this difference seems small at
 first, due to the compounding nature of hazard ratios it can become
 large quickly! For example, pick \#11 has a 34%\* higher risk of leaving
-in any given season compared to pick \#1.
+in any given season compared to pick \#1. However, this model violates
+the proportional hazards assumption (see below), treat it as an average
+over time and rely on the played-only estimate.
 
 \*\[1.03^10 = ~ 1.34\]
 
@@ -819,7 +825,7 @@ plot(zph_all[1])
 ![](NBA_Player_Tenure_Analysis_Part_1_files/figure-gfm/cox%20all%20schoenfeld%20residuals-1.png)<!-- -->
 
 Schoenfeld residuals are used to assess whether the proportional hazard
-model violate the assumption that the hazard ratio holds constant over
+model violates the assumption that the hazard ratio holds constant over
 time. A p-value beneath 0.05 implies the assumption is violated - thus
 since the global p-value is 0.0038 and pick p-value is 0.0012, the model
 has a hazard ratio that changes over time! This is not good and calls
@@ -828,7 +834,7 @@ discrepancy could also be due to including 115 players who never played
 a single NBA game (because typically late picks are the ones who never
 play, it makes pick a strong predictor of leaving at time 1)\*.
 
-\*Proof:
+\*Evidence:
 
 ``` r
 tenure_exit |>
@@ -912,13 +918,7 @@ they were drafted to?
 Answer: Players in the first round on average stay 4.03 seasons with the
 team that drafted them while second round players stay only 1.54. If you
 are interested in an all-encompassing average that does not filter based
-on round then the answer would be:
-
-``` r
-round(mean(tenure_exit$tenure),2)
-```
-
-    ## [1] 2.78
+on round then the mean would be 2.78 seasons (median: 2 seasons).
 
 Question **b)** Does the average change based on the round or pick that
 they were drafted at?
@@ -944,6 +944,10 @@ player’s tenure.
   used.
 - It only covers 2000-2010
 - The played-only model selects on players who made the league
+- These are associations, not causal effects, because pick reflects
+  perceived player talent.
+- The all-players model’s hazard ratio is an average over time, because
+  it violates proportional hazards.
 
 ### Next steps
 

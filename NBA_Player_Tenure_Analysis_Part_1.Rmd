@@ -1,7 +1,7 @@
 ---
 title: "NBA Player Tenure Analysis - Part 1"
 author: "Maxwell Hub"
-date: "2026-12-03"
+date: "2026-12-20"
 output: github_document
 ---
 
@@ -21,7 +21,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ```
 
-### How long does an NBA player stay on the team that drafted them? (2000-2010)
+## How long does an NBA player stay on the team that drafted them? (2000-2010)
 
 ```{r image, echo = FALSE}
 knitr::include_graphics("C:/Users/maxh6/Desktop/PhotoEditing/rissacher_noise.png")
@@ -31,8 +31,8 @@ Methods: Kaplan-Meier, Log-Rank, Cox Proportional Hazards
 
 ### TLDR:
 
-- How long do NBA players stay with their first team? Among 649 players drafted 2000-2010, the average player lasts only 2.78 seasons on the team that drafted them. Moreover, first-round picks lasted longer than second-rounders with the median tenure of first-rounders being 3 seasons compared to second-rounders only having a median of 1 season.
-- Does pick matter? Yes. Within a round, every pick later is associated with a 3% higher per-season risk of leaving. Among players who actually played in the NBA, the effect shrinks to 2%.
+- How long do NBA players stay with their first team? Among 649 players drafted 2000-2010, the average player lasts 2.78 seasons (counting the 115 players who never played as 0) on the team that drafted them. Moreover, first-round picks lasted longer than second-rounders with the median tenure of first-rounders being 3 seasons compared to second-rounders only having a median of 1 season.
+- Does pick matter? Yes. Within a round, every pick after the first is associated with a 3% higher per-season risk of leaving. Among players who actually played in the NBA, the effect shrinks to 2%.
 - Caveat: the all-players model violates proportional hazards, most likely because players who never played (115, mostly late picks) are coded as leaving at season 1, so the played-only estimate is the more reliable one.
 
 
@@ -119,7 +119,7 @@ tenure_exit |>
 
 What this table tells us is that the average length of time for a first round draft pick to stay on the team they drafted them is 4.03 seasons - which is ~2.5 seasons longer than a second round pick stays.
 
-The median season counts give us a better idea of the typical longevity of players - by weighing outlier players like Steph Curry less. In which case, round 1 players more often stay 2 extra seasons compared to those in round 2.
+The median season counts give us a better idea of the typical longevity of players - by weighing outlier players like Steph Curry less. In which case, round 1 players typically stay 2 extra seasons compared to those in round 2.
 
 **Figure 1:** Distribution of player tenure by round
 ```{r hist}
@@ -129,7 +129,7 @@ ggplot(tenure_exit, aes(tenure)) +
   labs(x = "Seasons with drafting team", y = "Players")
 ```
 
-For a more precise view of an NBA players' tenure trajectory, we can fit the data to a Kaplan-Meier curve and use a log-rank test to see if round *actually* effects the length of tenure. 
+For a more precise view of an NBA players' tenure trajectory, we can fit the data to a Kaplan-Meier curve and use a log-rank test to see if round *actually* affects the length of tenure. 
 
 **Figure 2:** Kaplan-Meier tenure curve by round
 ```{r km round graph}
@@ -156,7 +156,7 @@ km_with_exits_tbl <- survfit2(Surv(time2, event2) ~ round, data = tenure_exit) |
   tbl_survfit(probs=0.5)
 km_with_exits_tbl
 ```
-This table shows that there is 95% confidence that the median survival time of first round draft picks is approximately 3 to 4 years. Likewise, there is 95% confidence that the median survival time of second draft picks is 1 year. 
+This table shows that there is 95% confidence that the median survival time of first round draft picks is approximately 3 to 4 completed seasons. Likewise, there is 95% confidence that the median survival time of second round draft picks is 1 season. 
 
 
 **Table 3:** Log-rank test for round significance
@@ -177,10 +177,10 @@ logrank_table <- tidy(logrank_exits) |>
 knitr::kable(logrank_table)
 ```
 
-From looking at both Figure 2 and Table 2, it becomes obvious that the survival curves between rounds differs significantly. However, to show it mathematically we have to run the log-rank test - its results are shown in Table 3. The two most important numbers from the table are the Chi Squared value of 163 and the p value of <2e-16 (which is too small to be shown in numerical form so instead its "<0.001"). The Chi Squared value is the sum of squared scaled deviation from what is expected - it being much larger than the 1 degree of freedom suggests the two curves differ. The p-value is the likelihood of an event as extreme as what has been shown occurring assuming the survival curves are the same. The extremely low p-value and high chi-squared allow us to reject the hypothesis that the curves are the same and thus it can confidently be stated that round *does* have an effect on player tenure. 
+From looking at both Figure 2 and Table 2, it becomes obvious that the survival curves between rounds differ significantly. However, to show it mathematically we have to run the log-rank test - its results are shown in Table 3. The two most important numbers from the table are the Chi Squared value of 163 and the p value of <2e-16 (which is too small to be shown in numerical form so instead its "<0.001"). The Chi Squared value is the sum of squared scaled deviation from what is expected - it being much larger than the 1 degree of freedom suggests the two curves differ. The p-value is the likelihood of an event as extreme as what has been shown occurring assuming the survival curves are the same. The extremely low p-value and high chi-squared allow us to reject the hypothesis that the curves are the same and thus it can confidently be stated that round *does* have an effect on player tenure. First-round picks had 322 exits against 446 expected if round didn't matter, and second-round picks had 326 against 202 expected.
 
 
-### Does pick effect tenure?
+### Does pick affect tenure?
 ```{r pick bins}
 
 tenure_exit_picks <- tenure_exit |> 
@@ -194,7 +194,7 @@ tenure_exit_picks <- tenure_exit |>
 
 ```
 
-To check if pick effects tenure, we will be separating the picks into bins of every 10 picks (1-10, 11-20, etc.). This will allow us a higher sample size per pick (10x) at the cost of not exactly saying whether there is a significant difference between pick 13 and pick 15 - I personally am okay with that. 
+To check if pick affects tenure, we will be separating the picks into bins of every 10 picks (1-10, 11-20, etc.). This will allow us a higher sample size per pick (10x) at the cost of not exactly saying whether there is a significant difference between pick 13 and pick 15 - I personally am okay with that. 
 
 **Table 4:** Mean and median player tenure by pick bin
 ```{r table picks}
@@ -208,7 +208,7 @@ tenure_exit_picks |>
   knitr::kable()
 ```
 
-Table 4 seems to confirm intuition which suggests that teams are more likely to hold on to their higher draft picks for longer - with picks 1-10 on average spending ~4 more seasons than their counterparts from picks 51-60.
+Table 4 seems to confirm intuition which suggests that teams are more likely to hold on to their higher draft picks for longer - with picks 1-10 on average spending ~4 more seasons than their counterparts from picks 51-60. The median of 0 in the 51-60 bin means most of those players never played an NBA game, which ties into the never-played group discussed below.
 
 **Figure 3:** Kaplan-Meier tenure curve by pick bin
 ```{r km pick graph}
@@ -246,9 +246,9 @@ Similarly to Table 3, the high chi square value and tiny p-value suggest that we
 
 ### How much does pick position impact tenure?
 
-The Kaplan-Meier curves and log-rank test both show that both pick and round effect player tenure, but we have no clue to what extent they are responsible. So, to estimate the degree to which pick position impacts tenure, a cox proportional hazard model can be used. 
+The Kaplan-Meier curves and log-rank test show that both pick and round affect player tenure, but we have no clue to what extent they are responsible. So, to estimate the degree to which pick position impacts tenure, a Cox proportional hazards model can be used. 
 
-But first, a couple quick definitions: a hazard is the instantaneous rate of an event occurring - in this case the chance that a player leaves in a given season; a hazard ratio is the multiplier used to compare to hazards - in this case the factor by which the risk of leaving in any given season is multiplied between draft positions.*
+But first, a couple quick definitions: a hazard is the instantaneous rate of an event occurring - in this case the rate at which a player leaves at a given moment, among those still on the team; a hazard ratio is the multiplier used to compare two hazards - in this case the factor by which the risk of leaving in any given season is multiplied between draft positions.
 
 Secondly, a note on how to read a hazard ratio: 1.0 indicates that the control group and treatment group had no difference; >1.0 indicates that the treatment group had a higher rate (ex. 1.13 means 13% higher); <1.0 indicates that the treatment group had a lower rate.
 
@@ -275,11 +275,11 @@ knitr::kable(all_cox_pick_table)
 ```
 
 
-The tenure data was run through the aforementioned cox proportional hazards model with covariates being overall pick and draft year while being stratified by round. Put simply, its measuring how much overall pick effects risk of leaving the drafted team at any given season. Draft year was also included as a covariate to check if the year the players were drafted had any effect on tenure. Furthermore, the choice to stratify based on round was because - as seen earlier - the round a player was drafted in does effect tenure and thus a first and second round player have different baseline hazards. Stratifying allows picks to only be compared within round. 
+The tenure data was run through the aforementioned Cox proportional hazards model with covariates being overall pick and draft year while being stratified by round. Put simply, it's measuring how much overall pick affects risk of leaving the drafted team at any given season. Draft year was also included as a covariate to check if the year the players were drafted had any effect on tenure. Furthermore, the choice to stratify based on round was because - as seen earlier - the round a player was drafted in does affect tenure and thus first and second round players have different baseline hazards. Stratifying allows picks to only be compared within round. 
 
 
 
-A key value from this model is its hazard ratio of ~1.03 per pick,this means that there is a 3% higher per-season risk of a player leaving compared to the person before them. While this difference seems small at first, due to the compounding nature of hazard ratios it can become large quickly! For example, pick #11 has a 34%* higher risk of leaving in any given season compared to pick #1.
+A key value from this model is its hazard ratio of ~1.03 per pick, this means that there is a 3% higher per-season risk of a player leaving compared to the person before them. While this difference seems small at first, due to the compounding nature of hazard ratios it can become large quickly! For example, pick #11 has a 34%* higher risk of leaving in any given season compared to pick #1. However, this model violates the proportional hazards assumption (see below). So treat it as an average over time and rely on the played-only estimate.
 
 
 *[1.03^10 = ~ 1.34]
@@ -290,9 +290,9 @@ zph_all
 plot(zph_all[1])
 ```
 
-Schoenfeld residuals are used to assess whether the proportional hazard model violate the assumption that the hazard ratio holds constant over time. A p-value beneath 0.05 implies the assumption is violated - thus since the global p-value is 0.0038 and pick p-value is 0.0012, the model has a hazard ratio that changes over time! This is not good and calls into question the validity of the former cox table - however, this discrepancy could also be due to including 115 players who never played a single NBA game (because typically late picks are the ones who never play, it makes pick a strong predictor of leaving at time 1)*.
+Schoenfeld residuals are used to assess whether the proportional hazard model violates the assumption that the hazard ratio holds constant over time. A p-value beneath 0.05 is evidence against the assumption - thus since the global p-value is 0.0038 and pick p-value is 0.0012, the model has a hazard ratio that changes over time! This is not good and calls into question the validity of the former cox table - however, this discrepancy could also be due to including 115 players who never played a single NBA game (because typically late picks are the ones who never play, it makes pick a strong predictor of leaving at time 1)*.
 
-*Proof:
+*Evidence:
 ```{r proof}
 tenure_exit |>
   mutate(never = player_id %in% never_played$player_id) |>
@@ -301,7 +301,7 @@ tenure_exit |>
 ```
 34% of players drafted in the second round never play as opposed to only 1.2% of first rounders. 
 
-To counteract this issue, we will rerun the cox proportional hazards model but only on players who have actually played in the NBA.
+To counteract this issue, we will rerun the Cox proportional hazards model but only on players who have actually played in the NBA.
 
 ```{r cox played table}
 played_exit <- tenure_exit |> 
@@ -343,11 +343,7 @@ The model passes the Schoenfeld residuals check by showing each covariate has a 
 
 Question **a)** How long on average does an NBA player stay on the team they were drafted to?
 
-Answer: Players in the first round on average stay 4.03 seasons with the team that drafted them while second round players stay only 1.54. If you are interested in an all-encompassing average that does not filter based on round then the answer would be:
-
-```{r mean}
-round(mean(tenure_exit$tenure),2)
-```
+Answer: Players in the first round on average stay 4.03 seasons with the team that drafted them while second round players stay only 1.54 seasons. If you are interested in an all-encompassing average that does not filter based on round then the mean would be `r round(mean(tenure_exit$tenure),2)` seasons (median: `r median(tenure_exit$tenure)` seasons).
 
 Question **b)** Does the average change based on the round or pick that they were drafted at?
 
@@ -362,6 +358,18 @@ Answer: Yes, when factoring in only players who have played in the NBA it is sho
 - Only Steph Curry is censored, so the censoring machinery is barely used.
 - It only covers 2000-2010
 - The played-only model selects on players who made the league
+- These are associations, not causal effects, because pick reflects perceived player talent.
+- The all-players model's hazard ratio is an average over time, because it violates proportional hazards.
+
+### Code and data
+
+All code and data for this analysis are on GitHub: [github.com/maxhubdata/NBAPlayerTenure](https://github.com/maxhubdata/NBAPlayerTenure)
+
+To reproduce it, run the files in this order:
+
+1. `GettingRawDraftData.R`: pulls the raw draft and player data from the NBA Stats API with hoopR
+2. `CleanData.R`: cleans it and saves the `.rds` files in `data/`
+3. This report (`NBA_Tenure_Part1.Rmd`): reads those files and runs the analysis
 
 ### Next steps
 
