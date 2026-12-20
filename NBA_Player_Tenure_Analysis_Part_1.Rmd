@@ -152,10 +152,16 @@ Typically, Kaplan-Meier curves are useful for dealing with censoring - but that 
 
 **Table 2:** Kaplan-Meier 50% survival time
 ```{r km round table}
-km_with_exits_tbl <- survfit2(Surv(time2, event2) ~ round, data = tenure_exit) |> 
-  tbl_survfit(probs=0.5)
-km_with_exits_tbl
+km_with_exits_tbl <- survfit2(Surv(time2, event2) ~ round, data = tenure_exit) |>
+  tbl_survfit(probs = 0.5)
+
+km_with_exits_tbl |>
+  as_tibble(col_labels = FALSE) |>
+  rename(Round = label, `Median (95% CI)` = stat_1) |>
+  filter(!is.na(`Median (95% CI)`)) |>
+  knitr::kable()
 ```
+
 This table shows that there is 95% confidence that the median survival time of first round draft picks is approximately 3 to 4 completed seasons. Likewise, there is 95% confidence that the median survival time of second round draft picks is 1 season. 
 
 
