@@ -379,7 +379,7 @@ To reproduce it, run the files in this order:
 
 ### Next steps
 
-Hopefully if you've come this far you are thinking "wow this guy is so smart", "is he as hot as he is funny?", "He MUST be fun at parties" - well jokes on you, I don't get invited to parties. Kidding not kidding, but more importantly, I will have more NBA data analyses on the way... hopefully less technical and with more cool graphs and advanced metrics. 
+I will have more NBA data analyses on the way... hopefully less technical and with more cool graphs and advanced metrics. 
 
 This is my first time posting anything like this and I would love any feedback on all aspects of this - tell me how to improve!
 
